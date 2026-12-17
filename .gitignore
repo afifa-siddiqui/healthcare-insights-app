@@ -1,0 +1,11 @@
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+venv/
+.DS_Store
+
+# files the notebook re-creates when you run it locally (the real copies live in data/ and static/)
+healthcare_insights_app/
+healthcare_insights_app.zip
+/charges_by_age.png
+/charges_by_bmi.png
