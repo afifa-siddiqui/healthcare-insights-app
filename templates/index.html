@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero">
+    <p class="eyebrow">Foundations of Python · Labs 1–6</p>
+    <h1>{{ page_title }}</h1>
+    <p>
+        Analysis of <strong>{{ "{:,}".format(summary.record_count) }}</strong> insurance records
+        across {{ summary.columns | length }} columns: {{ summary.columns | join(", ") }}.
+    </p>
+</section>
+
+<section aria-labelledby="metrics-heading">
+    <h2 id="metrics-heading">Descriptive Statistics</h2>
+    <div class="metric-grid">
+        {% for column, stats in summary.descriptive_statistics.items() %}
+        {% set money = column == "charges" %}
+        <article class="metric-card">
+            <h3>{{ "BMI" if column == "bmi" else column | capitalize }}</h3>
+            <p class="metric-value">
+                {% if money %}${{ "{:,.2f}".format(stats.mean) }}{% else %}{{ "{:,.2f}".format(stats.mean) }}{% endif %}
+                <span class="metric-label">mean</span>
+            </p>
+            <dl class="metric-details">
+                <div><dt>Median</dt><dd>{% if money %}${% endif %}{{ "{:,.2f}".format(stats.median) }}</dd></div>
+                <div><dt>Std. deviation</dt><dd>{% if money %}${% endif %}{{ "{:,.2f}".format(stats.standard_deviation) }}</dd></div>
+                <div><dt>Range</dt><dd>{% if money %}${% endif %}{{ "{:,.2f}".format(stats.minimum) }} – {% if money %}${% endif %}{{ "{:,.2f}".format(stats.maximum) }}</dd></div>
+            </dl>
+        </article>
+        {% endfor %}
+    </div>
+</section>
+
+<section aria-labelledby="charts-heading">
+    <h2 id="charts-heading">Visualizations</h2>
+    <div class="chart-grid">
+        {% for chart in summary.charts %}
+        <figure class="chart-card">
+            <img src="{{ url_for('static', filename='generated/' ~ chart.filename) }}"
+                 alt="Bar chart: {{ chart.title }}">
+            <figcaption>{{ chart.title }}</figcaption>
+        </figure>
+        {% endfor %}
+    </div>
+</section>
+
+<section aria-labelledby="correlations-heading" class="correlation-section">
+    <h2 id="correlations-heading">Correlations</h2>
+    <p>How strongly each column moves with premium charges (−1 to 1; 0 means no linear relationship).</p>
+    <div class="table-wrap">
+        <table class="correlation-table">
+            <thead>
+                <tr><th scope="col">Pair</th><th scope="col">Correlation</th><th scope="col">Strength</th></tr>
+            </thead>
+            <tbody>
+                {% for pair, value in summary.correlations.items() %}
+                {% set size = value | abs %}
+                <tr>
+                    <th scope="row">{{ pair | replace("_and_", " and ") | capitalize | replace("Bmi", "BMI") }}</th>
+                    <td>{{ "%.3f" | format(value) }}</td>
+                    <td>{% if size >= 0.5 %}Strong{% elif size >= 0.25 %}Moderate{% elif size >= 0.1 %}Weak{% else %}Very weak / none{% endif %}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}
